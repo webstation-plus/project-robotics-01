@@ -133,6 +133,7 @@ Development articles (in Japanese):
 
 - [Introduction to robot path planning](https://webstation-plus.com/robot-path-planning/)
 - [Implementing a 2D grid map in Python](https://webstation-plus.com/robot-grid-map/)
+- [Shortest-path planning using breadth-first search (BFS)](https://webstation-plus.com/robot-bfs/)
 
 ## Project Status
 
