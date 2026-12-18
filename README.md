@@ -148,4 +148,3 @@ Latest verified results in the development environment:
 - Both console examples ran successfully.
 
 A* path planning, graphical visualization, and robot movement simulation are planned.
-
