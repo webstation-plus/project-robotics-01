@@ -1,4 +1,5 @@
 """Tests for breadth-first search."""
+
 import numpy as np
 import pytest
 
@@ -80,9 +81,11 @@ def test_same_invalid_endpoint(pos):
 
 @pytest.mark.parametrize(
     "shape,start,goal,moves",
-    [((1, 1), (0, 0), (0, 0), 0),
-     ((1, 5), (0, 0), (0, 4), 4),
-     ((5, 1), (4, 0), (0, 0), 4)],
+    [
+        ((1, 1), (0, 0), (0, 0), 0),
+        ((1, 5), (0, 0), (0, 4), 4),
+        ((5, 1), (4, 0), (0, 0), 4),
+    ],
 )
 def test_special_shapes(shape, start, goal, moves):
     grid_map = GridMap(np.zeros(shape, dtype=np.uint8))
@@ -91,15 +94,12 @@ def test_special_shapes(shape, start, goal, moves):
 
 def test_unique_shortest_path():
     grid_map = GridMap(np.array([[0, 0, 1], [1, 0, 0]]))
-    assert bfs(grid_map, (0, 0), (1, 2)) == [
-        (0, 0), (0, 1), (1, 1), (1, 2)
-    ]
+    assert bfs(grid_map, (0, 0), (1, 2)) == [(0, 0), (0, 1), (1, 1), (1, 2)]
 
 
 def test_multiple_shortest_paths():
     grid_map = GridMap(np.zeros((2, 2), dtype=np.uint8))
-    assert_valid_path(grid_map, bfs(grid_map, (0, 0), (1, 1)),
-                      (0, 0), (1, 1), 2)
+    assert_valid_path(grid_map, bfs(grid_map, (0, 0), (1, 1)), (0, 0), (1, 1), 2)
 
 
 def test_grid_is_unchanged():

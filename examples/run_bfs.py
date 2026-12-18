@@ -1,4 +1,5 @@
 """Run a small BFS example and print the resulting path."""
+
 import numpy as np
 
 from robotics.map import GridMap

@@ -1,4 +1,5 @@
 """Path planning on a binary occupancy grid."""
+
 from __future__ import annotations
 
 from collections import deque
@@ -6,9 +7,7 @@ from collections import deque
 from .map import GridMap, GridPosition
 
 
-def _validate_endpoint(
-    grid_map: GridMap, pos: GridPosition, name: str
-) -> None:
+def _validate_endpoint(grid_map: GridMap, pos: GridPosition, name: str) -> None:
     """Reject out-of-bounds or blocked endpoints."""
     if not grid_map.in_bounds(pos):
         raise ValueError(f"{name} is out of bounds: {pos}")
