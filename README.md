@@ -148,3 +148,13 @@ Latest verified results in the development environment:
 - Both console examples ran successfully.
 
 A* path planning, graphical visualization, and robot movement simulation are planned.
+
+## License
+
+This project is licensed under the MIT License.
+See the [LICENSE](LICENSE) file for details.
+
+The source code in the historical GridMap version (v0.1.0)
+is also made available under the MIT License.
+
+Copyright (c) 2026 webstation-plus
