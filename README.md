@@ -11,7 +11,7 @@ The project will gradually extend toward autonomous exploration, localization, m
 ## Current Features
 
 - Binary 2D occupancy grid with input validation and independent data copies.
-- Shortest-path planning using breadth-first search (BFS).
+- Shortest-path planning using breadth-first search (BFS) and A* with Manhattan distance.
 - Four-connected movement with unit movement costs.
 - Detection of unreachable goals and invalid endpoints.
 - Console examples and automated unit tests.
@@ -60,6 +60,7 @@ python -m ruff format --check .
 ```bash
 python examples/run_grid_map.py
 python examples/run_bfs.py
+python examples/run_astar.py
 ```
 
 ## GridMap API
@@ -80,12 +81,13 @@ The `GridMap` class provides:
 - `neighbors(pos)`: Returns passable 4-connected neighbors.
 - `to_numpy()`: Returns an independent copy of the grid.
 
-## BFS API
+## Path Planning API
 
 ```python
-from robotics.planner import bfs
+from robotics.planner import astar, bfs
 
-path = bfs(grid_map, start, goal)
+bfs_path = bfs(grid_map, start, goal)
+astar_path = astar(grid_map, start, goal)
 ```
 
 - `grid_map`: A `GridMap` instance.
@@ -95,7 +97,9 @@ path = bfs(grid_map, start, goal)
 - Raises `ValueError` if either endpoint is outside the map or blocked.
 - Does not modify the grid map.
 
-BFS finds a shortest path under the current assumptions: a static, known occupancy grid, a point robot, four-connected movement, and unit movement costs. It does not simulate physical robot movement.
+Both algorithms find a shortest path under the current assumptions: a static, known occupancy grid, a point robot, four-connected movement, and unit movement costs. Neither simulates physical robot movement.
+
+A* uses Manhattan distance and a min-heap ordered by `(f, h, position)`. It updates costs and parents when a shorter route is discovered and skips stale heap entries. Equal-cost shortest paths may differ between BFS and A*.
 
 ### Example Output
 
@@ -115,13 +119,32 @@ moves = 8
 
 `S`: start, `G`: goal, `#`: obstacle, `*`: path, `.`: free space.
 
+### A* Example Output
+
+Running `python examples/run_astar.py` produces:
+
+```text
+start = (2, 1)
+goal = (2, 5)
+path = [(2, 1), (2, 2), (1, 2), (0, 2), (0, 3), (0, 4), (0, 5), (1, 5), (2, 5)]
+moves = 8
+. . * * * * .
+. . * # . * .
+. S * # . G .
+. . . # . . .
+. . . . . . .
+```
+
+Both examples find a shortest path of eight moves.
+
 ## Development Roadmap
 
 - [x] Grid map implementation
 - [x] Grid map unit tests
 - [x] BFS path planning
 - [x] BFS unit tests
-- [ ] A* path planning
+- [x] A* path planning
+- [x] A* unit tests
 - [ ] Path visualization
 - [ ] Robot movement simulation
 - [ ] Return-to-start navigation
@@ -137,18 +160,17 @@ Development articles (in Japanese):
 
 ## Project Status
 
-Under development.
+Under development — version 0.3.0.
 
-The current implementation provides a binary occupancy grid and BFS path planning.
+The current implementation provides a binary occupancy grid and BFS and A* path planning.
 
-Latest verified results in the development environment:
+Latest verified results in the development environment (Python 3.13.2):
 
-- 49 tests passed (26 GridMap tests and 23 BFS tests).
-- Ruff lint checks passed.
-- All 8 Python files passed the Ruff format check.
-- Both console examples ran successfully.
+- 94 tests passed (26 GridMap, 23 BFS, and 45 A* tests).
+- A* tests include comparisons with BFS on 20 random maps, cost and parent updates, and stale heap entry handling.
+- Ruff lint and format checks passed (10 Python files formatted).
 
-A* path planning, graphical visualization, and robot movement simulation are planned.
+Graphical visualization, performance evaluation, and robot movement simulation are planned.
 
 ## License
 
