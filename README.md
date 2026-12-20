@@ -193,15 +193,15 @@ Development articles (in Japanese):
 
 ## Project Status
 
-Under development — version 0.4.0.
+Under development — version 0.4.1.
 
 The current implementation provides a binary occupancy grid, BFS and A* path
 planning, search traces, and static graphical visualization.
 
 Latest reported results in the development environment (Python 3.13.2):
 
-- 102 tests passed (26 GridMap, 23 BFS, 45 A*, and 8 trace/visualization tests).
-- Ruff lint and format checks passed (13 Python files formatted).
+- 131 tests passed (26 GridMap, 23 BFS, 45 A*, 31 search trace, and 6 visualization tests).
+- Ruff lint and format checks passed (14 Python files formatted).
 - GUI display and headless PNG output were verified in WSL2.
 
 Performance evaluation and robot movement simulation are planned.

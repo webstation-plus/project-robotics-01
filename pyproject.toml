@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "project-robotics-01"
-version = "0.4.0"
+version = "0.4.1"
 description = "2D grid mapping, path planning, and search visualization"
 requires-python = ">=3.10"
 license = "MIT"
