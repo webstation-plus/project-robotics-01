@@ -14,7 +14,9 @@ The project will gradually extend toward autonomous exploration, localization, m
 - Shortest-path planning using breadth-first search (BFS) and A* with Manhattan distance.
 - Four-connected movement with unit movement costs.
 - Detection of unreachable goals and invalid endpoints.
-- Console examples and automated unit tests.
+- Optional search traces for BFS and A*.
+- Matplotlib visualization of search order and shortest paths.
+- Console and graphical examples and automated unit tests.
 
 ## Development Environment
 
@@ -61,6 +63,13 @@ python -m ruff format --check .
 python examples/run_grid_map.py
 python examples/run_bfs.py
 python examples/run_astar.py
+python examples/run_visualization.py
+```
+
+For headless PNG output:
+
+```bash
+MPLBACKEND=Agg python examples/run_visualization.py --save /tmp/path_planning.png --no-show
 ```
 
 ## GridMap API
@@ -137,6 +146,27 @@ moves = 8
 
 Both examples find a shortest path of eight moves.
 
+## Search Trace and Visualization API
+
+```python
+from robotics.planner import bfs_with_trace, astar_with_trace
+from robotics.visualizer import plot_search
+
+result = astar_with_trace(grid_map, start, goal)
+ax = plot_search(grid_map, start, goal, result, show_order=True)
+ax.figure.savefig("path_planning.png")
+```
+
+Both trace functions return a frozen `SearchResult` with a tuple path (or `None`),
+a tuple `visited_order`, and a derived `visited_count`. The count includes valid
+queue or heap removals, including the goal when reached, but excludes stale heap
+entries. The original path-only API is unchanged.
+
+`plot_search` draws a completed search, not an animation. Supply a result from
+the same map and endpoints and an unused Axes if providing `ax`. The example
+map yields 29 recorded cells for BFS and 13 for A*, with eight moves for both.
+These counts do not establish a runtime advantage.
+
 ## Development Roadmap
 
 - [x] Grid map implementation
@@ -145,10 +175,11 @@ Both examples find a shortest path of eight moves.
 - [x] BFS unit tests
 - [x] A* path planning
 - [x] A* unit tests
-- [ ] Path visualization
+- [x] Path visualization
+- [x] Search trace and visualization tests
+- [ ] Performance evaluation
 - [ ] Robot movement simulation
 - [ ] Return-to-start navigation
-- [ ] Performance evaluation
 
 ## Related Articles
 
@@ -157,21 +188,23 @@ Development articles (in Japanese):
 - [Introduction to robot path planning](https://webstation-plus.com/robot-path-planning/)
 - [Implementing a 2D grid map in Python](https://webstation-plus.com/robot-grid-map/)
 - [Shortest-path planning using breadth-first search (BFS)](https://webstation-plus.com/robot-bfs/)
-- [Shortest-path planning using A*](https://webstation-plus.com/robot-astar/)
+
+- [Efficient path planning using A*](https://webstation-plus.com/robot-astar/)
 
 ## Project Status
 
-Under development — version 0.3.0.
+Under development — version 0.4.0.
 
-The current implementation provides a binary occupancy grid and BFS and A* path planning.
+The current implementation provides a binary occupancy grid, BFS and A* path
+planning, search traces, and static graphical visualization.
 
-Latest verified results in the development environment (Python 3.13.2):
+Latest reported results in the development environment (Python 3.13.2):
 
-- 94 tests passed (26 GridMap, 23 BFS, and 45 A* tests).
-- A* tests include comparisons with BFS on 20 random maps, cost and parent updates, and stale heap entry handling.
-- Ruff lint and format checks passed (10 Python files formatted).
+- 102 tests passed (26 GridMap, 23 BFS, 45 A*, and 8 trace/visualization tests).
+- Ruff lint and format checks passed (13 Python files formatted).
+- GUI display and headless PNG output were verified in WSL2.
 
-Graphical visualization, performance evaluation, and robot movement simulation are planned.
+Performance evaluation and robot movement simulation are planned.
 
 ## License
 

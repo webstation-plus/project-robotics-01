@@ -3,9 +3,23 @@
 from __future__ import annotations
 
 from collections import deque
+from dataclasses import dataclass
 from heapq import heappop, heappush
 
 from .map import GridMap, GridPosition
+
+
+@dataclass(frozen=True)
+class SearchResult:
+    """Shortest path (including endpoints), or None, and valid pop order."""
+
+    path: tuple[GridPosition, ...] | None
+    visited_order: tuple[GridPosition, ...]
+
+    @property
+    def visited_count(self) -> int:
+        """Count valid pops, including the goal if reached."""
+        return len(self.visited_order)
 
 
 def _validate_endpoint(grid_map: GridMap, pos: GridPosition, name: str) -> None:
@@ -37,6 +51,29 @@ def bfs(
     Both endpoints are included. Each move has unit cost.
     Raise ValueError if either endpoint is out of bounds or blocked.
     """
+    return _bfs(grid_map, start, goal)
+
+
+def bfs_with_trace(
+    grid_map: GridMap, start: GridPosition, goal: GridPosition
+) -> SearchResult:
+    """Return the BFS path and queue pop order.
+
+    Both endpoints are included in the path if reachable.
+    Each move has unit cost.
+    Raise ValueError if either endpoint is out of bounds or blocked.
+    """
+    visited: list[GridPosition] = []
+    path = _bfs(grid_map, start, goal, visited)
+    return SearchResult(None if path is None else tuple(path), tuple(visited))
+
+
+def _bfs(
+    grid_map: GridMap,
+    start: GridPosition,
+    goal: GridPosition,
+    visited: list[GridPosition] | None = None,
+) -> list[GridPosition] | None:
     _validate_endpoint(grid_map, start, "start")
     _validate_endpoint(grid_map, goal, "goal")
 
@@ -45,6 +82,8 @@ def bfs(
 
     while queue:
         current = queue.popleft()
+        if visited is not None:
+            visited.append(current)
         if current == goal:
             return _reconstruct_path(parents, goal)
 
@@ -70,6 +109,29 @@ def astar(
     Both endpoints are included. Each move has unit cost.
     Raise ValueError if either endpoint is out of bounds or blocked.
     """
+    return _astar(grid_map, start, goal)
+
+
+def astar_with_trace(
+    grid_map: GridMap, start: GridPosition, goal: GridPosition
+) -> SearchResult:
+    """Return the A* path and valid heap pop order.
+
+    Both endpoints are included in the path if reachable.
+    Each move has unit cost; stale heap entries are excluded.
+    Raise ValueError if either endpoint is out of bounds or blocked.
+    """
+    visited: list[GridPosition] = []
+    path = _astar(grid_map, start, goal, visited)
+    return SearchResult(None if path is None else tuple(path), tuple(visited))
+
+
+def _astar(
+    grid_map: GridMap,
+    start: GridPosition,
+    goal: GridPosition,
+    visited: list[GridPosition] | None = None,
+) -> list[GridPosition] | None:
     _validate_endpoint(grid_map, start, "start")
     _validate_endpoint(grid_map, goal, "goal")
 
@@ -84,6 +146,8 @@ def astar(
         current_g = f - h
         if current_g != g_scores[current]:
             continue
+        if visited is not None:
+            visited.append(current)
         if current == goal:
             return _reconstruct_path(parents, goal)
 
