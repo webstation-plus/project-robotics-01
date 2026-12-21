@@ -1,0 +1,58 @@
+{
+  "started_at": "2026-12-21T02:43:25.174118+00:00",
+  "finished_at": "2026-12-21T02:44:50.938437+00:00",
+  "python": "3.13.2",
+  "implementation": "CPython",
+  "os": "Linux",
+  "kernel": "5.15.167.4-microsoft-standard-WSL2",
+  "architecture": "x86_64",
+  "cpu": "x86_64",
+  "logical_cpus": 12,
+  "numpy": "2.5.4",
+  "matplotlib": "3.11.2",
+  "git_commit": "dd93d9443cd6272dffc6d5eaf85b0540a8f90c6f",
+  "git_dirty": true,
+  "clock": {
+    "implementation": "clock_gettime(CLOCK_MONOTONIC)",
+    "monotonic": true,
+    "adjustable": false,
+    "resolution": 1e-09
+  },
+  "conditions": {
+    "sizes": [
+      20,
+      50,
+      100
+    ],
+    "scenarios": [
+      "open",
+      "detour",
+      "random",
+      "unreachable"
+    ],
+    "positions": [
+      "horizontal",
+      "diagonal",
+      "offset"
+    ],
+    "rates": [
+      0.1,
+      0.2,
+      0.3
+    ],
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "repeats": 20,
+    "warmups": 2
+  }
+}

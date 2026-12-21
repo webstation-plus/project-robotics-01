@@ -16,6 +16,8 @@ The project will gradually extend toward autonomous exploration, localization, m
 - Detection of unreachable goals and invalid endpoints.
 - Optional search traces for BFS and A*.
 - Matplotlib visualization of search order and shortest paths.
+- Reproducible BFS and A* performance benchmarks with configurable maps and endpoints.
+- CSV export, JSON experiment metadata, and benchmark plots that can be regenerated from saved results.
 - Console and graphical examples and automated unit tests.
 
 ## Development Environment
@@ -167,6 +169,73 @@ the same map and endpoints and an unused Axes if providing `ax`. The example
 map yields 29 recorded cells for BFS and 13 for A*, with eight moves for both.
 These counts do not establish a runtime advantage.
 
+## Performance Evaluation
+
+Run the default benchmark suite from the project root:
+
+```bash
+MPLBACKEND=Agg python examples/run_benchmark.py \
+    --csv /tmp/benchmark_results_v2.csv \
+    --metadata /tmp/benchmark_results_v2.json \
+    --save /tmp/benchmark_results_v2.png \
+    --no-show
+```
+
+The default suite covers 297 cases:
+
+- Grid sizes: 20, 50, and 100 cells per side.
+- Scenarios: open, detour, random, and unreachable.
+- Endpoint layouts: horizontal, diagonal, and offset.
+- Random obstacle probabilities: 0.1, 0.2, and 0.3, with seeds 0 through 9.
+- Two warm-up runs and 20 measured runs per algorithm per case.
+
+Search traces provide visited counts separately from timing. Normal path-only
+searches are timed in alternating order, and reachability and path lengths are
+checked for agreement. Timing excludes map generation, trace recording,
+result validation, plotting, and file output.
+
+The CSV stores individual timing samples, medians, quartiles, minima, maxima,
+and interquartile ranges, together with search counts and case parameters.
+JSON metadata records the experiment conditions, environment, and Git state.
+Results can be aggregated across maps, separating reachable and unreachable cases.
+
+For a small smoke test:
+
+```bash
+MPLBACKEND=Agg python examples/run_benchmark.py \
+    --sizes 5 --scenarios open --positions horizontal \
+    --repeats 2 --warmups 1 --csv /tmp/benchmark_smoke.csv --no-show
+```
+
+Regenerate plots without running the searches again:
+
+```bash
+MPLBACKEND=Agg python examples/plot_benchmark.py \
+    /tmp/benchmark_results_v2.csv \
+    --save /tmp/benchmark_results_v2_replot.png --no-show
+```
+
+Use `python examples/run_benchmark.py --help` for configurable options.
+
+### Benchmark Results
+
+In the reported WSL2 experiment on December 21, 2026 (Intel Core i7-9750H,
+Python 3.13.2, NumPy 2.5.4, Matplotlib 3.11.2):
+
+- All 297 cases agreed on reachability and shortest-path length when reachable.
+- 263 cases were reachable and 34 were unreachable.
+- A* had a lower median runtime in 260 cases (87.5%).
+- The median per-case speedup (BFS runtime / A* runtime) among reachable cases was 6.59.
+- All 34 unreachable cases had equal visited counts for both algorithms.
+
+These results describe this implementation and experiment, not a universal
+runtime advantage. Timings depend on the environment and map distribution.
+The measurement was made with the benchmark files not yet committed; the
+subsequent formatting fixes did not change the measurement logic.
+
+The original dataset and reproduction instructions are available in
+[results/v0.5.0](results/v0.5.0/README.md).
+
 ## Development Roadmap
 
 - [x] Grid map implementation
@@ -177,7 +246,8 @@ These counts do not establish a runtime advantage.
 - [x] A* unit tests
 - [x] Path visualization
 - [x] Search trace and visualization tests
-- [ ] Performance evaluation
+- [x] Performance evaluation
+- [x] Benchmark and benchmark plotting tests
 - [ ] Robot movement simulation
 - [ ] Return-to-start navigation
 
@@ -193,18 +263,19 @@ Development articles (in Japanese):
 
 ## Project Status
 
-Under development — version 0.4.1.
+Under development — version 0.5.0.
 
 The current implementation provides a binary occupancy grid, BFS and A* path
-planning, search traces, and static graphical visualization.
+planning, search traces, static graphical visualization, and performance evaluation.
 
 Latest reported results in the development environment (Python 3.13.2):
 
-- 131 tests passed (26 GridMap, 23 BFS, 45 A*, 31 search trace, and 6 visualization tests).
-- Ruff lint and format checks passed (14 Python files formatted).
+- 160 tests passed in 2.06 seconds (26 GridMap, 23 BFS, 45 A*, 31 search trace, 6 visualization, 28 benchmark, and 1 benchmark plotting test).
+- Ruff lint and format checks passed (20 Python files formatted).
 - GUI display and headless PNG output were verified in WSL2.
 
-Performance evaluation and robot movement simulation are planned.
+The 297-case benchmark and CSV-based plot regeneration were verified in WSL2.
+Robot movement simulation and return-to-start navigation are planned.
 
 ## License
 
