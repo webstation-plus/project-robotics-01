@@ -260,6 +260,7 @@ Development articles (in Japanese):
 - [Shortest-path planning using breadth-first search (BFS)](https://webstation-plus.com/robot-bfs/)
 - [Efficient path planning using A*](https://webstation-plus.com/robot-astar/)
 - [Visualizing robot path planning using Matplotlib](https://webstation-plus.com/robot-path-visualization/)
+- [Comparing BFS and A* search performance](https://webstation-plus.com/robot-path-benchmark/)
 
 ## Project Status
 
