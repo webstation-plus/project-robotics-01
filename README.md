@@ -18,6 +18,9 @@ The project will gradually extend toward autonomous exploration, localization, m
 - Matplotlib visualization of search order and shortest paths.
 - Reproducible BFS and A* performance benchmarks with configurable maps and endpoints.
 - CSV export, JSON experiment metadata, and benchmark plots that can be regenerated from saved results.
+- Point-robot movement with validated four-connected steps and immutable history snapshots.
+- Independent outbound and return planning with selectable BFS or A*.
+- Mission status, per-leg movement counts, and static visualization of outbound and return paths.
 - Console and graphical examples and automated unit tests.
 
 ## Development Environment
@@ -66,6 +69,7 @@ python examples/run_grid_map.py
 python examples/run_bfs.py
 python examples/run_astar.py
 python examples/run_visualization.py
+python examples/run_round_trip.py --planner astar --mode three
 ```
 
 For headless PNG output:
@@ -236,6 +240,70 @@ subsequent formatting fixes did not change the measurement logic.
 The original dataset and reproduction instructions are available in
 [results/v0.5.0](results/v0.5.0/README.md).
 
+## Robot Movement and Round-Trip Simulation
+
+```python
+from robotics.planner import astar, bfs
+from robotics.robot import Robot
+from robotics.simulator import simulate_round_trip
+from robotics.mission_visualizer import plot_mission
+
+result = simulate_round_trip(grid_map, start, goal, planner=astar)
+ax = plot_mission(grid_map, result, mode="all")
+ax.figure.savefig("round_trip.png")
+```
+
+- `Robot(grid_map, start)` manages `position` and `history`. Its `move(target)`
+  method accepts only a free four-connected neighbor. Invalid moves raise
+  `ValueError` without changing position or history.
+- `history` returns a tuple snapshot of the recorded positions.
+- `simulate_round_trip(grid_map, start, goal, planner=astar)` plans and executes
+  the outbound leg, then independently plans and executes the return leg.
+  Pass `planner=bfs` to select BFS.
+- Each planned path is validated before executing that leg. Invalid endpoints
+  or invalid paths raise `ValueError`; path validation does not prove optimality.
+- The frozen `MissionResult` contains `start`, `goal`, `status`, `outbound_path`,
+  `return_path`, and `history`, with derived `final_position`, `outbound_moves`,
+  `return_moves`, and `moves`.
+- `MissionStatus` distinguishes `COMPLETED`, `OUTBOUND_UNREACHABLE`, and
+  `RETURN_UNREACHABLE`. An unavailable path is `None`. A valid mission with
+  identical start and goal completes with zero moves.
+- `plot_mission` draws recorded results in `all`, `outbound`, or `return` mode.
+  Supply the corresponding map and an unused Axes if providing `ax`.
+
+### Round-Trip Examples
+
+```bash
+python examples/run_round_trip.py --planner astar --mode three
+python examples/run_round_trip.py --planner bfs --mode three
+python examples/run_round_trip.py --planner astar --size 50 --scenario detour --mode three
+MPLBACKEND=Agg python examples/run_round_trip.py --planner astar --mode three --save /tmp/round_trip.png --no-show
+```
+
+Use `python examples/run_round_trip.py --help` for all options. The default
+map is 5 rows by 7 columns; `--size` selects a square map of at least 5 cells
+per side. Scenarios are `detour`, `open`, `random`, and `unreachable`.
+Use `--start ROW COL` and `--goal ROW COL` to specify endpoints, and `--rate`
+and `--seed` to configure random maps. The CLI's `three` mode displays all
+three views together.
+
+Reported WSL2 results:
+
+| Map / scenario | Planner | Outbound | Return | Total | Status |
+| --- | --- | ---: | ---: | ---: | --- |
+| 5 x 7 detour | BFS / A* | 8 | 8 | 16 | completed |
+| 50 x 50 detour | BFS / A* | 95 | 95 | 190 | completed |
+| 50 x 50 open | A* | 47 | 47 | 94 | completed |
+| 50 x 50 random (rate 0.2, seed 0) | A* | 61 | 61 | 122 | completed |
+| 50 x 50 unreachable | A* | 0 | 0 | 0 | outbound_unreachable |
+
+Both planners returned to the starting position in the successful cases.
+The current model assumes a static known grid, a point robot, and unit
+movement costs. It does not model physical motion, sensors, changing maps,
+or execution-time replanning. On this undirected grid, a reachable outbound
+goal also has a return path; return failure is tested using an injected
+planner. Execution is currently synchronous, not step-based or animated.
+
 ## Development Roadmap
 
 - [x] Grid map implementation
@@ -248,8 +316,10 @@ The original dataset and reproduction instructions are available in
 - [x] Search trace and visualization tests
 - [x] Performance evaluation
 - [x] Benchmark and benchmark plotting tests
-- [ ] Robot movement simulation
-- [ ] Return-to-start navigation
+- [x] Robot movement simulation
+- [x] Return-to-start navigation
+- [x] Round-trip simulation and visualization tests
+- [ ] Step-based mission execution and animation
 
 ## Related Articles
 
@@ -262,21 +332,25 @@ Development articles (in Japanese):
 - [Visualizing robot path planning using Matplotlib](https://webstation-plus.com/robot-path-visualization/)
 - [Comparing BFS and A* search performance](https://webstation-plus.com/robot-path-benchmark/)
 
+- [Simulating robot movement and return-to-start navigation](https://webstation-plus.com/robot-round-trip/)
+
 ## Project Status
 
-Under development — version 0.5.0.
+Under development — version 0.6.0.
 
 The current implementation provides a binary occupancy grid, BFS and A* path
-planning, search traces, static graphical visualization, and performance evaluation.
+planning, search traces, static graphical visualization, performance evaluation,
+and round-trip robot movement simulation.
 
 Latest reported results in the development environment (Python 3.13.2):
 
-- 160 tests passed in 2.06 seconds (26 GridMap, 23 BFS, 45 A*, 31 search trace, 6 visualization, 28 benchmark, and 1 benchmark plotting test).
-- Ruff lint and format checks passed (20 Python files formatted).
+- 192 tests passed in 2.84 seconds (160 existing tests, 29 round-trip tests, and 3 mission visualization tests).
+- Ruff lint and format checks passed (27 Python files already formatted).
 - GUI display and headless PNG output were verified in WSL2.
+- Round-trip execution was verified on 5 x 7 and 50 x 50 maps.
 
-The 297-case benchmark and CSV-based plot regeneration were verified in WSL2.
-Robot movement simulation and return-to-start navigation are planned.
+The 297-case benchmark and CSV-based plot regeneration were previously verified
+in WSL2. Step-based mission execution and animation are planned next.
 
 ## License
 
