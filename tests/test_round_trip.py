@@ -120,13 +120,13 @@ def test_history_snapshot(grid_map):
     "path", [[], [(2, 5)], [(2, 1), (2, 2), (2, 3), (2, 5)], [(2, 1), (1, 1), (2, 5)]]
 )
 def test_invalid_path_no_movement(grid_map, path):
-    from robotics.simulator import _follow
+    from robotics.simulator import RoundTripSimulator
 
-    robot = Robot(grid_map, (2, 1))
+    sim = RoundTripSimulator(grid_map, (2, 1), (2, 5), planner=lambda *_: path)
+    before = sim.snapshot
     with pytest.raises(ValueError):
-        _follow(robot, grid_map, (2, 5), lambda *_: path)
-    assert robot.position == (2, 1)
-    assert robot.history == ((2, 1),)
+        sim.step()
+    assert sim.snapshot == before
 
 
 @pytest.mark.parametrize("planner", [bfs, astar])

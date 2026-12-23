@@ -4,9 +4,9 @@ A Python-based robotics simulation project for learning and developing autonomou
 
 ## Overview
 
-The initial goal is to simulate a robot navigating a known 2D occupancy grid, reaching a target position, and returning to its starting position.
+The goal of Project 01 is to simulate a robot navigating a known 2D occupancy grid, reaching a target position, and returning to its starting position.
 
-The project will gradually extend toward autonomous exploration, localization, mapping, and observation tasks.
+Version 1.0.0 completes this project scope. Future projects may extend toward autonomous exploration, localization, mapping, and observation tasks.
 
 ## Current Features
 
@@ -21,6 +21,9 @@ The project will gradually extend toward autonomous exploration, localization, m
 - Point-robot movement with validated four-connected steps and immutable history snapshots.
 - Independent outbound and return planning with selectable BFS or A*.
 - Mission status, per-leg movement counts, and static visualization of outbound and return paths.
+- Step-based mission execution with immutable state snapshots and a shared batch execution engine.
+- Interactive motion visualization with run, pause, step, reset, and adjustable timer intervals.
+- Headless GIF export using the same drawing logic as the GUI.
 - Console and graphical examples and automated unit tests.
 
 ## Development Environment
@@ -29,6 +32,7 @@ The project will gradually extend toward autonomous exploration, localization, m
 - Python 3.13.2 (pyenv)
 - NumPy
 - Matplotlib
+- Pillow
 - pytest
 - Ruff
 - VS Code
@@ -70,6 +74,7 @@ python examples/run_bfs.py
 python examples/run_astar.py
 python examples/run_visualization.py
 python examples/run_round_trip.py --planner astar --mode three
+python examples/run_motion_animation.py --planner astar
 ```
 
 For headless PNG output:
@@ -302,7 +307,81 @@ The current model assumes a static known grid, a point robot, and unit
 movement costs. It does not model physical motion, sensors, changing maps,
 or execution-time replanning. On this undirected grid, a reachable outbound
 goal also has a return path; return failure is tested using an injected
-planner. Execution is currently synchronous, not step-based or animated.
+planner. Each planning event is synchronous, even when the mission is executed step by step.
+
+## Step-Based Mission Execution and Animation
+
+```python
+from robotics.planner import astar
+from robotics.simulator import RoundTripSimulator
+
+sim = RoundTripSimulator(grid_map, start, goal, planner=astar)
+initial = sim.snapshot
+while not sim.is_finished:
+    snapshot = sim.step()
+result = sim.result()
+```
+
+- `step()` performs one complete planning event or one legal cell movement and returns a `MissionSnapshot`.
+- `snapshot` provides the current phase, status, position, history, planned paths, and actual per-leg movement counts. Snapshots are frozen and paths and histories are tuples.
+- `MissionPhase` distinguishes `OUTBOUND_PLANNING`, `OUTBOUND_MOVING`, `RETURN_PLANNING`, `RETURN_MOVING`, and `FINISHED`.
+- `status` is `None` until the mission finishes; `is_finished` indicates completion of execution, including unreachable outcomes.
+- `result()` returns the final `MissionResult` and raises `RuntimeError` before termination.
+- `reset()` restores the initial state. Calls to `step()` after termination leave the state unchanged.
+- `run()` completes the remaining mission without generating intermediate snapshots. The existing `simulate_round_trip()` API uses the same execution logic.
+
+### Interactive Visualization
+
+```bash
+python examples/run_motion_animation.py --planner astar
+python examples/run_motion_animation.py --planner bfs
+python examples/run_motion_animation.py --planner astar --size 50 --scenario detour --interval 100
+```
+
+The GUI uses `MotionAnimation` and its shared drawing base, `MotionView`.
+A graphical Matplotlib backend is required for interactive operation.
+
+| Control | Action |
+| --- | --- |
+| Run | Start automatic execution |
+| Pause | Stop automatic execution |
+| Step | Pause and advance one step |
+| Reset | Restore the initial state |
+| Interval slider | Adjust the timer interval in milliseconds |
+| Space / Right arrow / r | Toggle run/pause / step / reset |
+
+Outbound paths are teal and return paths are orange. Dashed lines show planned
+paths and solid lines show movement history. Overlapping lines may obscure one
+another. Planning is synchronous; the GUI cannot interrupt an ongoing search.
+Timer intervals do not represent physical robot speed or guarantee real-time execution.
+
+The round-trip and motion examples share map generation and map arguments.
+Use `python examples/run_motion_animation.py --help` for available options.
+
+### GIF Export
+
+```bash
+MPLBACKEND=Agg python examples/run_motion_animation.py \
+    --planner astar --interval 300 \
+    --save /tmp/round_trip_astar.gif --no-show
+```
+
+`save_motion_gif()` resets and executes the supplied simulator, uses `MotionView`
+without GUI controls, and returns the final mission result and frame-grab count.
+The initial and final states are held for approximately one second at the
+example intervals. Identical images may be merged into a single GIF frame.
+
+Reported WSL2 results using the Agg backend:
+
+| Map / planner | Interval (ms) | Moves | Steps | Frame grabs | Elapsed (s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 5 x 7 detour / A* | 300 | 16 | 18 | 23 | 3.642 |
+| 5 x 7 detour / BFS | 300 | 16 | 18 | 23 | 3.280 |
+| 50 x 50 detour / A* | 100 | 190 | 192 | 211 | 27.715 |
+
+The 50 x 50 GIF contained 193 frames with a playback duration of 21.1 seconds.
+Each elapsed time is a single measurement including startup, planning, movement,
+rendering, and file output; these are not isolated rendering or search benchmarks.
 
 ## Development Roadmap
 
@@ -319,7 +398,14 @@ planner. Execution is currently synchronous, not step-based or animated.
 - [x] Robot movement simulation
 - [x] Return-to-start navigation
 - [x] Round-trip simulation and visualization tests
-- [ ] Step-based mission execution and animation
+- [x] Step-based mission execution and animation
+- [x] State transition, batch equivalence, GUI control, and GIF export tests
+
+### Future Development
+
+Potential extensions beyond Project 01 include unknown occupancy cells, sensor
+models, autonomous exploration, localization, map updates, replanning, and
+observation tasks. These are not implemented in version 1.0.0.
 
 ## Related Articles
 
@@ -331,26 +417,44 @@ Development articles (in Japanese):
 - [Efficient path planning using A*](https://webstation-plus.com/robot-astar/)
 - [Visualizing robot path planning using Matplotlib](https://webstation-plus.com/robot-path-visualization/)
 - [Comparing BFS and A* search performance](https://webstation-plus.com/robot-path-benchmark/)
-
 - [Simulating robot movement and return-to-start navigation](https://webstation-plus.com/robot-round-trip/)
 
 ## Project Status
 
-Under development — version 0.6.0.
+Project 01 scope complete — version 1.0.0.
 
-The current implementation provides a binary occupancy grid, BFS and A* path
-planning, search traces, static graphical visualization, performance evaluation,
-and round-trip robot movement simulation.
+The simulator supports known static 2D grids, shortest-path planning, search
+visualization, reproducible performance evaluation, round-trip movement,
+step-based execution, interactive animation, and GIF export.
 
-Latest reported results in the development environment (Python 3.13.2):
+Release verification (2026-12-23, WSL2, Python 3.13.2):
 
-- 192 tests passed in 2.84 seconds (160 existing tests, 29 round-trip tests, and 3 mission visualization tests).
-- Ruff lint and format checks passed (27 Python files already formatted).
-- GUI display and headless PNG output were verified in WSL2.
-- Round-trip execution was verified on 5 x 7 and 50 x 50 maps.
+| Check | Existing environment | Fresh virtual environment |
+| --- | --- | --- |
+| NumPy | 2.5.4 | 2.5.5 |
+| Matplotlib | 3.11.2 | 3.11.2 |
+| Pillow | 13.0.0 | 13.0.0 |
+| pytest | 9.2.0 | 9.2.0 |
+| Ruff | 0.17.7 | 0.17.8 |
+| Package version | 1.0.0 | 1.0.0 |
+| Dependency check | Passed | Passed |
+| Ruff format check | 32 files formatted | 32 files formatted |
+| Ruff lint | Passed | Passed |
+| Tests | 209 passed (7.06 s) | 209 passed (5.92 s) |
 
-The 297-case benchmark and CSV-based plot regeneration were previously verified
-in WSL2. Step-based mission execution and animation are planned next.
+- The fresh environment was installed using `pip install -e ".[dev]"`.
+- All 209 tests passed (17 more than v0.6.0).
+- Grid mapping, BFS, A*, static visualization, a one-case benchmark,
+  CSV-based plot regeneration, round-trip execution on 5 x 7 and 50 x 50
+  maps, and 5 x 7 GIF export were verified in the fresh environment.
+- The GUI example was launched without reported errors; automated tests
+  cover its control logic, not backend-specific interactive behavior.
+- GIF export on a 50 x 50 map and the full 297-case benchmark were verified
+  during earlier development, not repeated in the release smoke test.
+
+The Python requirement is >=3.10; the reported verification environment is
+Python 3.13.2, not a test matrix covering every supported Python version.
+This is a discrete simulation, not a physical robot controller.
 
 ## License
 
