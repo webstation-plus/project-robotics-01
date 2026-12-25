@@ -418,6 +418,8 @@ Development articles (in Japanese):
 - [Visualizing robot path planning using Matplotlib](https://webstation-plus.com/robot-path-visualization/)
 - [Comparing BFS and A* search performance](https://webstation-plus.com/robot-path-benchmark/)
 - [Simulating robot movement and return-to-start navigation](https://webstation-plus.com/robot-round-trip/)
+- [Visualizing robot movement using animation and step-based execution](https://webstation-plus.com/robot-motion-animation/)
+- [Building a 2D robot path planning simulator: from GridMap, BFS, and A* to round-trip navigation](https://webstation-plus.com/robot-path-planning-summary/)
 
 ## Project Status
 
